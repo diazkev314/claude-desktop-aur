@@ -14,6 +14,18 @@ paru -S claude-desktop
 
 Any other AUR helper works too, like `yay -S claude-desktop`.
 
+## Several accounts
+
+The app is signed in to one account at a time. To keep more than one signed in, run each extra account as its own profile:
+
+```sh
+claude-desktop --profile=work
+```
+
+A profile lives in `~/.config/claude-desktop-NAME` and has its own window class, `com.anthropic.Claude.NAME`, so docks keep its windows apart. For a menu entry, copy `/usr/share/applications/com.anthropic.Claude.desktop` to `~/.local/share/applications/claude-NAME.desktop`, then change `Name`, add `--profile=NAME` to every `Exec` line and set `StartupWMClass=com.anthropic.Claude.NAME`.
+
+`claude://` links, like the "Open desktop app" button at the end of a connector sign-in, go to the profile that started the sign-in. When the launcher can't tell which profile that was, it asks with `zenity` or `kdialog` if one of them is installed, and otherwise opens the default profile.
+
 ## How updates work
 
 Anthropic releases new versions often. To keep the package current, updates are automated with GitHub Actions:
