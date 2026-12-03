@@ -8,7 +8,7 @@
 
 pkgname=claude-desktop
 pkgver=18.19841.1
-pkgrel=1
+pkgrel=2
 pkgdesc="Official Claude AI desktop app from Anthropic — Chat, Cowork, and Claude Code"
 arch=('x86_64' 'aarch64')
 url="https://claude.com/download"
@@ -77,9 +77,11 @@ optdepends_aarch64=('qemu-system-aarch64: run Cowork tasks in a local virtual ma
 optdepends=('gnome-keyring: credential storage via Secret Service (GNOME)'
             'kwallet: credential storage (KDE Plasma)'
             'libayatana-appindicator: system tray icon'
+            'kdialog: choose the profile that opens a claude:// link (KDE Plasma)'
             'openssh: system SSH client for remote sessions'
             'xdg-desktop-portal-gtk: portal backend for GTK desktops'
-            'xdg-desktop-portal-kde: portal backend for KDE Plasma')
+            'xdg-desktop-portal-kde: portal backend for KDE Plasma'
+            'zenity: choose the profile that opens a claude:// link (GNOME and others)')
 
 conflicts=('claude' 'claude-desktop-bin')
 
@@ -94,7 +96,7 @@ _baseurl="https://downloads.claude.ai/claude-desktop/apt/stable/pool/main/c/clau
 source=("${pkgname}.sh")
 source_x86_64=("${_baseurl}/${pkgname}_${pkgver}_amd64.deb")
 source_aarch64=("${_baseurl}/${pkgname}_${pkgver}_arm64.deb")
-sha256sums=('2b50c019e70b263750255c446bab8db6ab1e50c7396d37ef6547cf118131da65')
+sha256sums=('1a0fb4d79c24ddbafa178e2ead0e39dc062e91613c229eae3f3ca3cfbda82c04')
 sha256sums_x86_64=('e286a4897154b8703ff3ff82cba09a40cf9ec8a8097064b06a15cea9f4e24959')
 sha256sums_aarch64=('de34b3e8dd742813d353bf847ff6eee150e479f7f08c12f8f69917c909c5521b')
 
@@ -108,8 +110,10 @@ package() {
   # Upstream's /usr/bin/claude-desktop is a bare symlink to the Electron
   # binary, which leaves Electron on its X11 default and therefore on
   # XWayland under Wayland compositors (blurry on scaled displays). Replace
-  # it with a launcher that selects the Wayland backend when appropriate
-  # and honours ~/.config/claude-desktop-flags.conf.
+  # it with a launcher that selects the Wayland backend when appropriate,
+  # honours ~/.config/claude-desktop-flags.conf, runs extra accounts as
+  # profiles (--profile=NAME) and sends claude:// links to the profile that
+  # started the sign-in.
   rm -f "$pkgdir/usr/bin/claude-desktop"
   install -Dm755 "$pkgname.sh" "$pkgdir/usr/bin/claude-desktop"
 
